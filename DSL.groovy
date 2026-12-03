@@ -1,27 +1,27 @@
 import groovy.json.JsonSlurper
 
-def reposJSON = new JsonSlurper().parseText(readFileFromWorkspace('repos.json'))
+def reposJson = new JsonSlurper().parseText(readFileFromWorkspace('repos.json'))
 
-reposJSON.repos.each {
-    createPipeline(it)
+reposJson.repos.each { repo ->
+    createPipeline(repo)
 }
 
-void createPipeline(it) {
+void createPipeline(Map repo) {
+    pipelineJob(repo.jobname) {
+        description(repo.description)
 
-    def jobname = it.jobname
-    def gitrepo = it.gitrepo
-    def desc = it.description
-    pipelineJob(jobname) {
-        description(desc)
-        parameters {
-            choiceParam('Gender', ['Female (default)', 'Male', 'Not sure'])
+        if (repo.jobname == 'HelloGit-2') {
+            parameters {
+                choiceParam('Gender', ['Female', 'Male', 'Not sure'], 'The first option is the default')
+            }
         }
+
         definition {
             cpsScm {
                 scm {
                     git {
                         remote {
-                            url(gitrepo)
+                            url(repo.gitrepo)
                         }
                     }
                 }
